@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint Category - Care Diagnostics{% endblock %}
+
+{% block content %}
+<div class="step-container">
+    <div class="step-header">
+        <h2><i class="fas fa-list-alt"></i> Step 2: Complaint Category</h2>
+        <p>Please select the category that best describes your current health concern</p>
+    </div>
+
+    <form id="category-form" class="form-container">
+        <div class="category-grid">
+            <div class="category-card" data-category="breathing">
+                <div class="category-icon">
+                    <i class="fas fa-lungs"></i>
+                </div>
+                <h3>Breathing Problems</h3>
+                <p>Cough, shortness of breath, asthma, chest congestion</p>
+            </div>
+
+            <div class="category-card" data-category="heart">
+                <div class="category-icon">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <h3>Heart or Blood Pressure Problems</h3>
+                <p>High blood pressure, chest pain, known heart disease</p>
+            </div>
+
+            <div class="category-card" data-category="bone">
+                <div class="category-icon">
+                    <i class="fas fa-bone"></i>
+                </div>
+                <h3>Bone, Muscle, or Joint Problems</h3>
+                <p>Back pain, joint pain, swollen ankles, muscle cramps</p>
+            </div>
+
+            <div class="category-card" data-category="nerve">
+                <div class="category-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3>Nerve or Brain Problems</h3>
+                <p>Headaches, dizziness, confusion, fits/seizures</p>
+            </div>
+
+            <div class="category-card" data-category="stomach">
+                <div class="category-icon">
+                    <i class="fas fa-stomach"></i>
+                </div>
+                <h3>Stomach or Digestion Problems</h3>
+                <p>Stomach pain, vomiting, diarrhea, constipation</p>
+            </div>
+
+            <div class="category-card" data-category="hormone">
+                <div class="category-icon">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <h3>Hormone or Metabolism Problems</h3>
+                <p>Diabetes (high blood sugar), thyroid problems, unexplained weight changes</p>
+            </div>
+
+            <div class="category-card" data-category="skin">
+                <div class="category-icon">
+                    <i class="fas fa-hand-paper"></i>
+                </div>
+                <h3>Skin Problems</h3>
+                <p>Rashes, itching, skin infections, wounds or sores</p>
+            </div>
+
+            <div class="category-card" data-category="urinary">
+                <div class="category-icon">
+                    <i class="fas fa-procedures"></i>
+                </div>
+                <h3>Urinary or Reproductive Area Problems</h3>
+                <p>Burning while urinating, frequent urination, pain in lower abdomen, reproductive health concerns</p>
+            </div>
+
+            <div class="category-card" data-category="mental">
+                <div class="category-icon">
+                    <i class="fas fa-head-side-virus"></i>
+                </div>
+                <h3>Mental Health or Mood Problems</h3>
+                <p>Feeling sad or anxious, stress, trouble sleeping</p>
+            </div>
+
+            <div class="category-card" data-category="ent">
+                <div class="category-icon">
+                    <i class="fas fa-head-side-cough"></i>
+                </div>
+                <h3>Ear, Nose or Throat Problems</h3>
+                <p>Sore throat, blocked nose, ear pain, sinus issues</p>
+            </div>
+
+            <div class="category-card" data-category="eye">
+                <div class="category-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <h3>Eye Problems</h3>
+                <p>Red eyes, blurry vision, eye pain</p>
+            </div>
+
+            <div class="category-card" data-category="fever">
+                <div class="category-icon">
+                    <i class="fas fa-thermometer-half"></i>
+                </div>
+                <h3>Fever or Infection</h3>
+                <p>Feeling hot, chills, known infections</p>
+            </div>
+
+            <div class="category-card" data-category="injury">
+                <div class="category-icon">
+                    <i class="fas fa-band-aid"></i>
+                </div>
+                <h3>Injury or Accident</h3>
+                <p>Falls, cuts, sprains, burns</p>
+            </div>
+
+            <div class="category-card" data-category="checkup">
+                <div class="category-icon">
+                    <i class="fas fa-stethoscope"></i>
+                </div>
+                <h3>Regular Check-up or Follow-up</h3>
+                <p>Routine health visit, getting blood pressure or diabetes checked</p>
+            </div>
+        </div>
+
+        <input type="hidden" id="selected-category" name="category" required>
+
+        <div class="form-actions">
+            <button type="button" class="btn-secondary" onclick="window.location.href='/step1'">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button type="submit" class="btn-primary" id="next-btn" disabled>
+                Next Step <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const categoryCards = document.querySelectorAll('.category-card');
+    const selectedCategoryInput = document.getElementById('selected-category');
+    const nextBtn = document.getElementById('next-btn');
+    const form = document.getElementById('category-form');
+
+    categoryCards.forEach(card => {
+        card.addEventListener('click', function() {
+            // Remove active class from all cards
+            categoryCards.forEach(c => c.classList.remove('active'));
+            
+            // Add active class to clicked card
+            this.classList.add('active');
+            
+            // Set the selected category
+            selectedCategoryInput.value = this.dataset.category;
+            
+            // Enable next button
+            nextBtn.disabled = false;
+        });
+    });
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (!selectedCategoryInput.value) {
+            alert('Please select a category');
+            return;
+        }
+        
+        showLoading();
+        
+        const formData = new FormData(form);
+        
+        fetch('/save_category', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            if (data.success) {
+                window.location.href = '/step3';
+            } else {
+                alert('Error saving data. Please try again.');
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            alert('Error: ' + error.message);
+        });
+    });
+});
+</script>
+{% endblock %}

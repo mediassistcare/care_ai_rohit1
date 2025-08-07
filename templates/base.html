@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Care Diagnostics{% endblock %}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-heartbeat"></i>
+                <span>Care Diagnostics</span>
+            </div>
+            <div class="nav-progress" id="progress-bar">
+                <div class="progress-step {% if request.endpoint == 'step1' or request.endpoint == 'index' %}active{% endif %}">1</div>
+                <div class="progress-step {% if request.endpoint == 'step2' %}active{% endif %}">2</div>
+                <div class="progress-step {% if request.endpoint == 'step3' %}active{% endif %}">3</div>
+                <div class="progress-step {% if request.endpoint == 'step4' %}active{% endif %}">4</div>
+                <div class="progress-step {% if request.endpoint == 'step5' %}active{% endif %}">5</div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

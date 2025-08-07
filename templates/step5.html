@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Diagnostic Report - Care Diagnostics{% endblock %}
+
+{% block content %}
+<div class="step-container">
+    <div class="step-header">
+        <h2><i class="fas fa-file-medical-alt"></i> Step 5: Diagnostic Report</h2>
+        <p>Based on your information, here are the most likely diagnoses</p>
+    </div>
+
+    <div class="diagnosis-container">
+        <div class="diagnosis-status" id="diagnosis-status">
+            <div class="status-message">
+                <i class="fas fa-cog fa-spin"></i>
+                <span>Analyzing your symptoms and generating diagnostic report...</span>
+            </div>
+        </div>
+
+        <div class="diagnosis-results" id="diagnosis-results" style="display: none;">
+            <div class="results-header">
+                <h3>Top 5 Possible Diagnoses</h3>
+                <p class="disclaimer">
+                    <i class="fas fa-info-circle"></i>
+                    This report is for informational purposes only and should not replace professional medical consultation.
+                </p>
+            </div>
+            
+            <div class="diagnoses-list" id="diagnoses-list"></div>
+            
+            <div class="report-actions">
+                <button type="button" class="btn-secondary" onclick="window.location.href='/step4'">
+                    <i class="fas fa-arrow-left"></i> Back to Assessment
+                </button>
+                <button type="button" class="btn-primary" onclick="window.location.href='/report'">
+                    View Full Report <i class="fas fa-file-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    generateDiagnosis();
+});
+
+function generateDiagnosis() {
+    fetch('/generate_diagnosis', {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayDiagnoses(data.diagnoses);
+        } else {
+            document.getElementById('diagnosis-status').innerHTML = `
+                <div class="status-message error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Error generating diagnosis: ${data.error}</span>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        document.getElementById('diagnosis-status').innerHTML = `
+            <div class="status-message error">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Error: ${error.message}</span>
+            </div>
+        `;
+    });
+}
+
+function displayDiagnoses(diagnoses) {
+    const diagnosisContainer = document.getElementById('diagnosis-results');
+    const diagnosisStatus = document.getElementById('diagnosis-status');
+    const diagnosesList = document.getElementById('diagnoses-list');
+    
+    diagnosisStatus.style.display = 'none';
+    diagnosisContainer.style.display = 'block';
+    
+    diagnosesList.innerHTML = '';
+    
+    diagnoses.forEach((diagnosis, index) => {
+        const diagnosisCard = document.createElement('div');
+        diagnosisCard.className = 'diagnosis-card';
+        
+        diagnosisCard.innerHTML = `
+            <div class="diagnosis-rank">${index + 1}</div>
+            <div class="diagnosis-content">
+                <div class="diagnosis-header">
+                    <h4>${diagnosis.condition_name}</h4>
+                    <div class="diagnosis-confidence">
+                        <span class="confidence-label">Confidence:</span>
+                        <span class="confidence-value">${diagnosis.probability}</span>
+                    </div>
+                </div>
+                <div class="diagnosis-code">
+                    <strong>ICD-10 Code:</strong> ${diagnosis.icd_code}
+                </div>
+                <div class="diagnosis-reasoning">
+                    <strong>Clinical Reasoning:</strong> ${diagnosis.clinical_reasoning}
+                </div>
+            </div>
+        `;
+        
+        diagnosesList.appendChild(diagnosisCard);
+    });
+}
+</script>
+{% endblock %}

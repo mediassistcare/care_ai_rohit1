@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Initial Assessment - Care Diagnostics{% endblock %}
+
+{% block content %}
+<div class="step-container">
+    <div class="step-header">
+        <h2><i class="fas fa-user-md"></i> Step 4: Initial Assessment</h2>
+        <p>Our AI medical assistant will ask you specific questions about your symptoms</p>
+    </div>
+
+    <div class="assessment-container">
+        <div class="assessment-status" id="assessment-status">
+            <div class="status-message">
+                <i class="fas fa-cog fa-spin"></i>
+                <span>Generating personalized assessment questions...</span>
+            </div>
+        </div>
+
+        <div class="questions-container" id="questions-container" style="display: none;">
+            <form id="assessment-form">
+                <div id="questions-list"></div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="window.location.href='/step3'">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        Complete Assessment <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    generateQuestions();
+});
+
+function generateQuestions() {
+    fetch('/generate_questions', {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayQuestions(data.questions);
+        } else {
+            document.getElementById('assessment-status').innerHTML = `
+                <div class="status-message error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Error generating questions: ${data.error}</span>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        document.getElementById('assessment-status').innerHTML = `
+            <div class="status-message error">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Error: ${error.message}</span>
+            </div>
+        `;
+    });
+}
+
+function displayQuestions(questions) {
+    const questionsContainer = document.getElementById('questions-container');
+    const questionsList = document.getElementById('questions-list');
+    const assessmentStatus = document.getElementById('assessment-status');
+    
+    assessmentStatus.style.display = 'none';
+    questionsContainer.style.display = 'block';
+    
+    questionsList.innerHTML = '';
+    
+    questions.forEach((question, index) => {
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'question-item';
+        
+        let inputHtml = '';
+        
+        if (question.type === 'dropdown') {
+            inputHtml = `
+                <select name="question_${index}" required>
+                    <option value="">Select an option</option>
+                    ${question.options.map(option => `<option value="${option}">${option}</option>`).join('')}
+                </select>
+            `;
+        } else if (question.type === 'scale') {
+            inputHtml = `
+                <div class="scale-container">
+                    <div class="scale-labels">
+                        <span class="scale-min">${question.scale_label_min || question.scale_min}</span>
+                        <span class="scale-max">${question.scale_label_max || question.scale_max}</span>
+                    </div>
+                    <input type="range" name="question_${index}" min="${question.scale_min}" max="${question.scale_max}" value="${Math.round((question.scale_min + question.scale_max) / 2)}" required>
+                    <div class="scale-value" id="scale_value_${index}">${Math.round((question.scale_min + question.scale_max) / 2)}</div>
+                </div>
+            `;
+        } else {
+            inputHtml = `
+                <textarea name="question_${index}" rows="3" placeholder="Please provide details..." required></textarea>
+            `;
+        }
+        
+        questionDiv.innerHTML = `
+            <div class="question-header">
+                <h4>Question ${index + 1}</h4>
+                <p>${question.question}</p>
+            </div>
+            <div class="question-input">
+                ${inputHtml}
+            </div>
+        `;
+        
+        questionsList.appendChild(questionDiv);
+        
+        // Add event listener for scale inputs
+        if (question.type === 'scale') {
+            const scaleInput = questionDiv.querySelector('input[type="range"]');
+            const scaleValue = questionDiv.querySelector(`#scale_value_${index}`);
+            
+            scaleInput.addEventListener('input', function() {
+                scaleValue.textContent = this.value;
+            });
+        }
+    });
+    
+    // Setup form submission
+    const assessmentForm = document.getElementById('assessment-form');
+    assessmentForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        showLoading();
+        
+        const formData = new FormData(assessmentForm);
+        const answers = {};
+        
+        for (let [key, value] of formData.entries()) {
+            answers[key] = value;
+        }
+        
+        fetch('/save_assessment', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(answers)
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            if (data.success) {
+                window.location.href = '/step5';
+            } else {
+                alert('Error saving assessment. Please try again.');
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            alert('Error: ' + error.message);
+        });
+    });
+}
+</script>
+{% endblock %}

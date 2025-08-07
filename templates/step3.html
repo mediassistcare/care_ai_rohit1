@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Current Condition - Care Diagnostics{% endblock %}
+
+{% block content %}
+<div class="step-container">
+    <div class="step-header">
+        <h2><i class="fas fa-notes-medical"></i> Step 3: Current Condition</h2>
+        <p>Please describe your current symptoms and how you're feeling in detail</p>
+    </div>
+
+    <form id="condition-form" class="form-container">
+        <div class="form-group">
+            <label for="condition">Describe Your Current Condition</label>
+            <textarea 
+                id="condition" 
+                name="condition" 
+                rows="8" 
+                placeholder="Please describe your symptoms, when they started, how they feel, and any other relevant information about your current condition. Be as detailed as possible - this will help us provide better assessment."
+                required
+            ></textarea>
+            <div class="char-counter">
+                <span id="char-count">0</span> / 1000 characters
+            </div>
+        </div>
+
+        <div class="condition-tips">
+            <h4>Tips for describing your condition:</h4>
+            <ul>
+                <li>When did the symptoms start?</li>
+                <li>How severe are they on a scale of 1-10?</li>
+                <li>What makes them better or worse?</li>
+                <li>Have you experienced this before?</li>
+                <li>Are you taking any medications?</li>
+                <li>Any recent changes in lifestyle, diet, or stress levels?</li>
+            </ul>
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="btn-secondary" onclick="window.location.href='/step2'">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button type="submit" class="btn-primary">
+                Next Step <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('condition-form');
+    const textarea = document.getElementById('condition');
+    const charCount = document.getElementById('char-count');
+
+    textarea.addEventListener('input', function() {
+        const length = this.value.length;
+        charCount.textContent = length;
+        
+        if (length > 1000) {
+            charCount.style.color = '#dc3545';
+        } else {
+            charCount.style.color = '#6c757d';
+        }
+    });
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (textarea.value.trim().length < 10) {
+            alert('Please provide more detailed information about your condition');
+            return;
+        }
+        
+        showLoading();
+        
+        const formData = new FormData(form);
+        
+        fetch('/save_condition', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            if (data.success) {
+                window.location.href = '/step4';
+            } else {
+                alert('Error saving data. Please try again.');
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            alert('Error: ' + error.message);
+        });
+    });
+});
+</script>
+{% endblock %}

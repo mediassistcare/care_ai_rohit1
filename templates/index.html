@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="welcome-container">
+    <div class="welcome-card">
+        <div class="welcome-header">
+            <i class="fas fa-user-md"></i>
+            <h1>Welcome to Care Diagnostics</h1>
+            <p>Professional medical assessment and diagnostic assistance</p>
+        </div>
+        
+        <div class="welcome-content">
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <i class="fas fa-clipboard-check"></i>
+                    <h3>Comprehensive Assessment</h3>
+                    <p>Complete vital signs and symptom evaluation</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-brain"></i>
+                    <h3>AI-Powered Analysis</h3>
+                    <p>Advanced diagnostic suggestions based on your symptoms</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Secure & Private</h3>
+                    <p>Your health information is protected and confidential</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-file-medical-alt"></i>
+                    <h3>Detailed Report</h3>
+                    <p>Comprehensive diagnostic report with ICD codes</p>
+                </div>
+            </div>
+            
+            <div class="process-steps">
+                <h3>Assessment Process</h3>
+                <div class="steps-grid">
+                    <div class="step-item">
+                        <span class="step-number">1</span>
+                        <span>Vital Signs</span>
+                    </div>
+                    <div class="step-item">
+                        <span class="step-number">2</span>
+                        <span>Complaint Category</span>
+                    </div>
+                    <div class="step-item">
+                        <span class="step-number">3</span>
+                        <span>Current Condition</span>
+                    </div>
+                    <div class="step-item">
+                        <span class="step-number">4</span>
+                        <span>Detailed Assessment</span>
+                    </div>
+                    <div class="step-item">
+                        <span class="step-number">5</span>
+                        <span>Diagnostic Report</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="welcome-footer">
+            <button class="btn-primary" onclick="window.location.href='/step1'">
+                Begin Assessment
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
